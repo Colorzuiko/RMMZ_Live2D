@@ -1,0 +1,22 @@
+{
+  "name": "rmmz-live2d",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {"node": ">=22.13.0"},
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "split": "node tools/split.cjs",
+    "pack": "node tools/pack.cjs",
+    "report": "node tools/report.cjs",
+    "test": "node --test tests/core.test.cjs",
+    "test:web": "node tests/web.cjs",
+    "inspect": "node tools/inspect.cjs",
+    "test:mz": "node tests/mz.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.56.1",
+    "sharp": "0.34.5"
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>動態立繪測試室 · RPG Maker MZ</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header><div class="wrap banner">
+<div class="brand"><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path fill="#24394b" d="M0 10h6V5h5V1h12v4h5v5h6v11h-4v5h-5v5h-4v5h-8v-5H9v-5H4v-5H0Z"/><path fill="#f4c469" d="M4 13h26v6h-4v5h-5v5h-8v-5H8v-5H4Z"/><path fill="#fff2b9" d="M7 8h6V5h8v3h5v3H7zm5 6h5v10h-3v-5h-2Z"/></svg>
+<div><strong>動態立繪測試室</strong><small>RPG MAKER MZ　/　LIVE2D PORTRAIT</small></div></div>
+<nav><a id="repo" href="https://github.com/Colorzuiko/RMMZ_Live2D" target="_blank" rel="noopener">GitHub ↗</a>
+<button id="import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v4h18v-4M12 16V3m-6 6 6-6 6 6"/></svg>匯入貼圖</button>
+<input type="file" id="files" multiple accept="image/png" hidden></nav>
+</div></header>
+<main class="wrap">
+<div id="hint" hidden><p role="status" id="notice"></p><button id="download">下載此角色示意貼圖</button></div>
+<div class="layout">
+<section class="stage" aria-label="動態預覽">
+<canvas id="world" width="376" height="336" aria-hidden="true"></canvas>
+<canvas id="portrait" width="1128" height="1008" aria-label="角色即時預覽"></canvas>
+<div class="bar"><button id="play" aria-pressed="true">Ⅱ　播放中</button><div id="zooms">
+<button>全身</button><button aria-pressed="true">半身</button><button>特寫</button>
+</div></div>
+<div class="dialog"><div><b id="who"></b><span id="emotion"></span></div><p id="line"></p><button id="next" aria-label="下一個表情" title="下一個表情">▼</button></div>
+</section>
+<section class="panel" aria-label="表情控制">
+<div class="label"><h2>角色</h2><span id="origin"></span></div>
+<div class="cards" id="actors"></div>
+<div class="label"><h2>預設表情</h2><span id="number"></span></div>
+<div class="cards" id="expressions"></div>
+<div class="switches"><label><input type="checkbox" id="blink" checked>眨眼</label><label><input type="checkbox" id="talk">說話</label><label><input type="checkbox" id="track">視線跟隨</label></div>
+<div class="label"><h2>顯示文字</h2><label>槽位 <select id="slot" aria-label="指令槽位"></select></label></div>
+<div class="code"><code id="cmd"></code><button id="copy">複製</button></div>
+</section>
+</div>
+<section class="report">
+<div class="label"><h2>表情測試報告</h2><b id="total"></b></div>
+<p id="summary"></p>
+<div class="scroll"><table><thead id="thead"></thead><tbody id="results"></tbody></table></div>
+<details><summary>目前表情的參數</summary><dl id="params"></dl></details>
+</section>
+<aside>三位 Actor 僅供正規使用者用於 RPG Maker 遊戲開發。原始角色與美術版權歸軟體開發商及原權利人所有。<br>RPG Maker MZ ©Gotcha Gotcha Games Inc./YOJI OJIMA 2020　<a href="https://github.com/Colorzuiko/RMMZ_Live2D/blob/main/img/pictures/Live2D/README.md" target="_blank" rel="noopener">素材使用聲明 ↗</a></aside>
+<footer><span>Live2DPortrait　·　程式 MIT　·　v1.0.0</span><a href="https://github.com/Colorzuiko/RMMZ_Live2D/blob/main/workflow.md" target="_blank" rel="noopener">拆件與測試教學 ↗</a></footer>
+</main>
+<script type="application/json" id="data">{}</script>
+<script>/* APP */</script>
+</body></html>

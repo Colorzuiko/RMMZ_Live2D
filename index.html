@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>動態立繪測試室 · RPG Maker MZ</title>
+<style>*{box-sizing:border-box}
+:root{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;color:#203849;--ink:#203849;--blue:#245d70;--line:#d8dfdc;--jade:#147765;--paper:#fffefa}
+body{margin:0;background:#f4f3ec}
+.wrap{width:min(1220px,94%);margin:auto}
+header{background:#fffefa;border-bottom:1px solid #dcdfd7}
+.banner,.brand,nav,.label,footer,.switches,.code,.bar,.dialog>div,#import,.cards button{display:flex;align-items:center}
+.banner,.bar,footer,.switches,.label{justify-content:space-between}
+.banner{height:83px}
+.brand{gap:13px}.brand strong{font-size:22px;letter-spacing:.09em}
+small{display:block;font:600 10px/1.55 ui-monospace,monospace;letter-spacing:.16em;color:#5a7374}
+button,select,input{font:inherit;cursor:pointer;color:inherit}
+button{border:none;background:none;padding:0;font-weight:600;transition:background .15s,border-color .15s}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d79535;outline-offset:2px}
+a{color:var(--blue);text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline}
+nav{gap:22px;font-size:14px}
+#import,#copy{border-radius:9px;color:white;background:var(--blue);padding:10px 18px;gap:8px;white-space:nowrap}
+#import:hover,#copy:hover{background:#174658}
+#import svg{width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none}
+.layout{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(428px,1fr);gap:22px;margin-top:26px}
+.stage,.panel,.report{border-radius:19px;overflow:hidden;box-shadow:0 2px 4px #20384908}
+.stage{position:relative;isolation:isolate;min-height:585px;background:#a5d0d4;box-shadow:inset 0 0 0 1px #324c5420}
+.stage>canvas{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+#world{image-rendering:pixelated}
+#portrait{object-fit:cover}
+.bar{padding:20px;gap:8px}
+.bar>*,.dialog{background:#152d40e8;color:white}
+.bar>*,#zooms button{border-radius:9px}
+.bar button{font-size:13px;padding:8px 14px}
+#play{min-height:37px;font-weight:500}
+#zooms{padding:3px;display:flex;gap:2px}
+#zooms button{padding:5px 14px;color:#dde7ec}
+#zooms button[aria-pressed=true],#zooms button:hover{color:var(--ink);background:#fff8df}
+.dialog{position:absolute;bottom:22px;left:22px;right:22px;padding:18px 26px 22px;border:1px solid #fff6ca;border-radius:12px;box-shadow:0 0 0 4px #162e40b8,inset 0 0 0 5px #f2cf8110,0 8px 20px #10263533}
+.dialog b{font:700 17px ui-monospace,monospace;color:#ffd67b;letter-spacing:.04em}
+.dialog span{border-left:1px solid #e5d6ae66;margin-left:14px;padding-left:14px;color:#e9e8da;font-size:14px}
+.dialog p{margin:10px 22px 0 0;font-size:19px;letter-spacing:.045em;min-height:31px}
+#next{position:absolute;right:15px;bottom:12px;width:32px;height:32px;color:#ffdc8b}
+.panel,.report{background:var(--paper);border:1px solid #dedfd6;padding:24px 26px}
+.panel{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.label{gap:8px}
+h2{margin:0;font-size:16px;letter-spacing:.05em}
+.label span,.label label{font-size:13px;font-weight:500;color:#617575}
+#number{font:600 13px ui-monospace,monospace;color:var(--blue)}
+.cards{display:grid;gap:8px}
+.cards button{position:relative;overflow:hidden;border:1px solid var(--line);background:#f6f7f2;justify-content:center;border-radius:11px}
+.cards button:hover{border-color:#7fa5a0;background:#ebf2ee}
+.cards button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:#e5f1ed;color:#185967}
+#actors{grid-template-columns:repeat(3,1fr);margin-bottom:9px}
+#actors button{gap:7px;font:600 14px ui-monospace,monospace;height:65px}
+#actors canvas{width:48px;height:55px;object-fit:cover;align-self:end}
+#expressions{grid-template-columns:repeat(4,1fr)}
+#expressions button{flex-direction:column;gap:3px;font-size:14px;padding:7px 2px 9px}
+#expressions i{position:absolute;top:4px;left:6px;font:11px ui-monospace,monospace;color:#617c79}
+#expressions canvas{width:74px;height:68px}
+.switches{padding:16px 0;margin:4px 0;border-block:1px solid #e4e6dd}
+.switches label{display:flex;align-items:center;gap:7px;font-size:14px;cursor:pointer}
+input[type=checkbox]{appearance:none;width:34px;height:20px;background:#cdd5d2;border-radius:40px;margin:0;transition:background .2s}
+input[type=checkbox]:checked{background:var(--jade)}
+input[type=checkbox]:before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white;margin:3px;transition:transform .16s}
+input[type=checkbox]:checked:before{transform:translateX(14px)}
+select{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:3px 5px;background:#fff}
+.code{background:#eff2ee;padding:6px 6px 6px 14px;gap:6px;border-radius:11px}
+code{font:14px/1.35 ui-monospace,monospace;flex:1;overflow-wrap:anywhere;user-select:all}
+#copy{font-size:14px;padding:8px 16px}
+#hint:not([hidden]){display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;background:#fdf6df;border:1px solid #e6d7b5;color:#70562d;padding:10px 16px;margin:20px 0 -8px;border-radius:10px;font-size:14px}
+#notice{margin:0;flex:1 1 500px}
+#download{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+#zooms button{transition:none}
+.report{margin-top:22px}
+.report h2{font-size:19px}
+.report p{font-size:14px;color:#627272;margin:6px 0 16px}
+#total{font:600 15px ui-monospace,monospace;color:var(--jade)}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:center;white-space:nowrap;font-size:14px}
+th,td{padding:10px 7px;border-bottom:1px solid #e6e8df}
+th{color:#566b73;background:#f3f5f1;font-weight:500}
+tr>:first-child{text-align:left;font:600 14px ui-monospace,monospace}
+td button{color:var(--jade);width:100%;font-size:14px}
+td button:hover{text-decoration:underline}
+td button:disabled{color:#868e8a;cursor:default;text-decoration:none}
+details{margin-top:20px;font-size:14px}
+summary{cursor:pointer;color:var(--blue);font-weight:600}
+dl{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr) 55px);gap:10px;font:13px ui-monospace,monospace}dd{margin:0;color:#186054;font-weight:bold}
+footer{padding:24px 0 32px;color:#63726e;font-size:13px}
+aside{padding-top:22px;color:#52656b;font-size:13px;line-height:1.8}
+@media(max-width:1050px){.panel{padding:18px 16px}.layout{gap:15px;grid-template-columns:1fr minmax(396px,1fr)}#actors button{gap:2px;font-size:13px}#actors canvas{width:38px;height:48px}.stage{min-height:540px}.bar{padding:13px}.dialog{padding:16px}.dialog p{font-size:16px}#expressions canvas{width:67px;height:61px}}
+@media(max-width:850px){.layout{display:flex;flex-direction:column;margin-top:15px}.wrap{width:min(95%,640px)}.stage{min-height:0;aspect-ratio:1.16}.banner{height:72px}dl{grid-template-columns:repeat(2,1fr 45px)}.report{padding:18px 15px}.brand strong{font-size:19px}#actors button{font-size:14px;gap:8px}.brand svg{width:27px}.panel{gap:9px}.bar button,#zooms button{font-size:12px;padding:5px 9px}#play{min-height:34px}.dialog{left:15px;bottom:15px;right:15px}}
+@media(max-width:520px){small{font-size:8px;letter-spacing:.04em}.brand{gap:6px}.brand strong{font-size:17px}.banner{height:65px}nav{gap:12px;font-size:12px}#import{padding:8px;gap:4px}.stage{aspect-ratio:1.04}.dialog{padding:10px 13px 12px}.dialog b{font-size:14px}.dialog p{font-size:15px;margin:4px 22px 0 0;min-height:20px}.dialog span{font-size:12px}.panel{padding:14px 11px}.cards{gap:5px}#actors button{height:50px;gap:2px;font-size:12px}#actors canvas{width:31px;height:38px}#expressions button{font-size:12px}#expressions canvas{width:60px;height:55px}#expressions i{font-size:9px;left:3px}.switches label{font-size:13px;gap:3px}code{font-size:12px}dl{grid-template-columns:1fr 65px}footer{font-size:11px}#repo{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:640px){
+  .scroll table{min-width:0;table-layout:fixed}
+  .scroll tr>:first-child{width:65px;padding:8px 1px;font-size:11px}
+  .scroll th,.scroll td{padding:7px 0;text-align:center}
+  .scroll th{font-size:11px}
+  .scroll th:not(:first-child),.scroll td button{white-space:normal;line-height:1.25}
+  .scroll td button,.scroll td button:disabled{font-size:0}
+  .scroll td button::after{content:'✓';font-size:14px}
+  .scroll td button:disabled::after{content:'–';font-size:14px}
+  .scroll td button[data-fail]::after{content:'!';color:#b54d32}
+  .scroll th:not(:first-child){word-break:keep-all;font-size:0}
+  .scroll th:not(:first-child)::after{content:attr(data-num);font:600 11px ui-monospace,monospace}
+  #cmd{overflow-wrap:anywhere;word-break:break-all}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap banner">
+<div class="brand"><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path fill="#24394b" d="M0 10h6V5h5V1h12v4h5v5h6v11h-4v5h-5v5h-4v5h-8v-5H9v-5H4v-5H0Z"/><path fill="#f4c469" d="M4 13h26v6h-4v5h-5v5h-8v-5H8v-5H4Z"/><path fill="#fff2b9" d="M7 8h6V5h8v3h5v3H7zm5 6h5v10h-3v-5h-2Z"/></svg>
+<div><strong>動態立繪測試室</strong><small>RPG MAKER MZ　/　LIVE2D PORTRAIT</small></div></div>
+<nav><a id="repo" href="https://github.com/Colorzuiko/RMMZ_Live2D" target="_blank" rel="noopener">GitHub ↗</a>
+<button id="import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v4h18v-4M12 16V3m-6 6 6-6 6 6"/></svg>匯入貼圖</button>
+<input type="file" id="files" multiple accept="image/png" hidden></nav>
+</div></header>
+<main class="wrap">
+<div id="hint" hidden><p role="status" id="notice"></p><button id="download">下載此角色示意貼圖</button></div>
+<div class="layout">
+<section class="stage" aria-label="動態預覽">
+<canvas id="world" width="376" height="336" aria-hidden="true"></canvas>
+<canvas id="portrait" width="1128" height="1008" aria-label="角色即時預覽"></canvas>
+<div class="bar"><button id="play" aria-pressed="true">Ⅱ　播放中</button><div id="zooms">
+<button>全身</button><button aria-pressed="true">半身</button><button>特寫</button>
+</div></div>
+<div class="dialog"><div><b id="who"></b><span id="emotion"></span></div><p id="line"></p><button id="next" aria-label="下一個表情" title="下一個表情">▼</button></div>
+</section>
+<section class="panel" aria-label="表情控制">
+<div class="label"><h2>角色</h2><span id="origin"></span></div>
+<div class="cards" id="actors"></div>
+<div class="label"><h2>預設表情</h2><span id="number"></span></div>
+<div class="cards" id="expressions"></div>
+<div class="switches"><label><input type="checkbox" id="blink" checked>眨眼</label><label><input type="checkbox" id="talk">說話</label><label><input type="checkbox" id="track">視線跟隨</label></div>
+<div class="label"><h2>顯示文字</h2><label>槽位 <select id="slot" aria-label="指令槽位"></select></label></div>
+<div class="code"><code id="cmd"></code><button id="copy">複製</button></div>
+</section>
+</div>
+<section class="report">
+<div class="label"><h2>表情測試報告</h2><b id="total"></b></div>
+<p id="summary"></p>
+<div class="scroll"><table><thead id="thead"></thead><tbody id="results"></tbody></table></div>
+<details><summary>目前表情的參數</summary><dl id="params"></dl></details>
+</section>
+<aside>三位 Actor 僅供正規使用者用於 RPG Maker 遊戲開發。原始角色與美術版權歸軟體開發商及原權利人所有。<br>RPG Maker MZ ©Gotcha Gotcha Games Inc./YOJI OJIMA 2020　<a href="https://github.com/Colorzuiko/RMMZ_Live2D/blob/main/img/pictures/Live2D/README.md" target="_blank" rel="noopener">素材使用聲明 ↗</a></aside>
+<footer><span>Live2DPortrait　·　程式 MIT　·　v1.0.0</span><a href="https://github.com/Colorzuiko/RMMZ_Live2D/blob/main/workflow.md" target="_blank" rel="noopener">拆件與測試教學 ↗</a></footer>
+</main>
+<script type="application/json" id="data">{}</script>
+<script>(() => {
+  var __create = Object.create;
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getProtoOf = Object.getPrototypeOf;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __commonJS = (cb, mod) => function __require() {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+    // If the importer is in node compatibility mode or this is not an ESM
+    // file that has been converted to a CommonJS file using a Babel-
+    // compatible transform (i.e. "__esModule" has not been set), then set
+    // "default" to the CommonJS "module.exports" for node compatibility.
+    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+    mod
+  ));
+
+  // src/atlas.cjs
+  var require_atlas = __commonJS({
+    "src/atlas.cjs"(exports, module) {
+      var width3 = 1834;
+      var height3 = 2048;
+      var regions3 = {
+        body: [0, 0, 810, 1440],
+        head: [0, 1440, 512, 512],
+        rear: [810, 0, 512, 512],
+        fringe: [1322, 0, 512, 512],
+        brows: [810, 512, 512, 512],
+        whites: [1322, 512, 512, 512],
+        iris: [810, 1024, 512, 512],
+        lashes: [1322, 1024, 512, 512],
+        shut: [810, 1536, 512, 512],
+        lips: [1322, 1536, 512, 512]
+      };
+      function frame3(a, part) {
+        const [x, y, size] = a.crop;
+        if (part === "body") return [(a.width - a.height * 9 / 16) / 2, 0, a.height * 9 / 16, a.height];
+        if (part === "rear" || part === "fringe") return [x - size * 0.6, y, 2.2 * size, 2.2 * size];
+        return [x, y, size, size];
+      }
+      module.exports = { regions: regions3, frame: frame3, width: width3, height: height3 };
+    }
+  });
+
+  // src/actors.json
+  var actors_default = [
+    {
+      id: "actor1_1",
+      name: "Actor1_1",
+      width: 406,
+      height: 1054,
+      crop: [36, 0, 224],
+      pivot: [161, 181],
+      eyes: [[120, 130, 22, 22], [173, 128, 33, 24]],
+      mouth: [150, 169, 29, -0.055],
+      angle: -0.042,
+      color: "#507ccb",
+      eraseBrows: true
+    },
+    {
+      id: "actor1_2",
+      name: "Actor1_2",
+      width: 386,
+      height: 1002,
+      crop: [88, 0, 208],
+      pivot: [189, 157],
+      eyes: [[157, 107, 22, 22], [209, 105, 31, 24]],
+      mouth: [185, 144, 25, -0.015],
+      angle: -0.04,
+      color: "#b85276"
+    },
+    {
+      id: "actor1_4",
+      name: "Actor1_4",
+      width: 490,
+      height: 1026,
+      crop: [133, 0, 232],
+      pivot: [260, 189],
+      eyes: [[213, 146, 25, 16], [262, 131, 31, 17]],
+      mouth: [249, 176, 31, -0.25],
+      angle: -0.292,
+      color: "#467e70",
+      fringeLimit: [[0, 156], [192, 156], [204, 162], [208, 148], [236, 149], [245, 135], [269, 135], [284, 128], [294, 121], [314, 128], [320, 110], [490, 110]],
+      neckLimit: 199
+    }
+  ];
+
+  // src/puppet.js
+  var import_atlas = __toESM(require_atlas());
+
+  // src/presets.js
+  var presets = [
+    ["default", "預設", [1, 1], [0, 0], 0, 0, 0, 0, 0, 0],
+    ["happy", "開心", [0.88, 0.88], [0.55, 0.55], 0.16, 0.78, 1, 0, 0.54, 0.12],
+    ["focused", "專注", [0.76, 0.76], [-0.42, -0.42], -0.66, 0, -0.6, 0, 0, 0],
+    ["amused", "俏皮眨眼", [1, 0], [0.28, 0.52], 0.14, 0.44, 0.86, 0.32, 0.48, 0.14],
+    ["sleepy", "困倦", [0, 0], [-0.25, -0.25], 0.36, 0.22, -0.3, 0, 0.25, 0],
+    ["shy", "鼓腮害羞", [0.89, 0.89], [0.16, 0.16], 0.63, 0.09, -0.82, -0.14, 1, 0],
+    ["surprised", "星芒驚喜", [1.15, 1.15], [0.95, 0.95], 0.3, 0.97, -0.2, 0, 0.43, 1],
+    ["smug", "得意壞笑", [0.63, 0.75], [-0.31, 0.47], -0.19, 0, 0.82, 0.78, 0.17, 0]
+  ].map(([id, name, eye, brow, angle, open, form, shift, blush, star]) => ({
+    id,
+    name,
+    params: {
+      ParamEyeROpen: eye[0],
+      ParamEyeLOpen: eye[1],
+      ParamEyeStarry: star,
+      ParamBrowRY: brow[0],
+      ParamBrowLY: brow[1],
+      ParamBrowAngle: angle,
+      ParamMouthOpenY: open,
+      ParamMouthForm: form,
+      ParamMouthX: shift,
+      ParamCheek: blush,
+      ParamCheekPuff: id === "shy" ? 0.9 : 0
+    }
+  }));
+
+  // src/puppet.js
+  var clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  var tau = 2 * Math.PI;
+  function pose(preset, t = 0, options = {}) {
+    const p = { ...preset.params };
+    const phase = t % 3.85;
+    const blink = options.blink === false ? 1 : clamp((Math.abs(phase - 2.62) - 0.022) / 0.083, 0, 1);
+    p.ParamEyeLOpen *= blink;
+    p.ParamEyeROpen *= blink;
+    if (options.talk) p.ParamMouthOpenY = 0.08 + 0.72 * Math.pow(Math.sin(14 * t), 2) * (0.7 + 0.3 * Math.cos(5 * t));
+    p.ParamEyeBallX = clamp(options.x || 0, -1, 1);
+    p.ParamEyeBallY = clamp(options.y || 0, -1, 1);
+    const clock = options.idle === false ? 0 : t;
+    p.ParamBreath = Math.sin(clock * tau / 3.85);
+    p.ParamAngleZ = 0.024 * Math.sin(1.16 * clock) + 0.01 * Math.sin(0.78 * clock);
+    p.ParamAngleX = 1.55 * Math.sin(1.42 * clock) + 1.7 * p.ParamEyeBallX;
+    p.ParamAngleY = 1.2 * Math.sin(1.6 * clock) - 1.2 * p.ParamEyeBallY;
+    p.ParamHair = 0.013 * Math.sin(1.16 * clock - 0.44) + 4e-3 * Math.sin(2.14 * clock);
+    return p;
+  }
+  function pivot(ctx, x, y, r, sx = 1, sy = 1) {
+    ctx.translate(x, y);
+    ctx.rotate(r);
+    ctx.scale(sx, sy);
+    ctx.translate(-x, -y);
+  }
+  function canvas(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+  var Puppet = class {
+    constructor(actor2, image) {
+      if (image.width !== import_atlas.width || image.height !== import_atlas.height) throw Error(actor2.name + " 需要 " + import_atlas.width + " × " + import_atlas.height + " 的打包貼圖");
+      this.a = actor2;
+      this.image = image;
+      this.dest = Object.fromEntries(Object.keys(import_atlas.regions).map((k) => [k, (0, import_atlas.frame)(actor2, k)]));
+      this.patch = canvas(192, 144);
+      this.ink = this.patch.getContext("2d");
+    }
+    layer(ctx, name) {
+      ctx.drawImage(this.image, ...import_atlas.regions[name], ...this.dest[name]);
+    }
+    eye(ctx, p, i) {
+      const [x, y, w, h] = this.a.eyes[i], side = i ? "L" : "R";
+      const k = p["ParamEye" + side + "Open"], sign = i ? 1 : -1;
+      const mid = (this.a.eyes[0][0] + this.a.eyes[1][0]) / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(i ? mid : mid - 100, y - 56, 100, 100);
+      ctx.clip();
+      ctx.save();
+      ctx.translate(0, -6 * p["ParamBrow" + side + "Y"]);
+      pivot(ctx, x, y - h * 0.8, -sign * 0.37 * p.ParamBrowAngle);
+      this.layer(ctx, "brows");
+      ctx.restore();
+      if (k < 0.11) {
+        this.layer(ctx, "shut");
+      } else {
+        ctx.save();
+        ctx.translate(x, y + h * 0.07);
+        ctx.rotate(this.a.angle);
+        ctx.scale(1, k);
+        ctx.rotate(-this.a.angle);
+        ctx.translate(-x, -y - h * 0.07);
+        this.layer(ctx, "whites");
+        const ink = this.ink;
+        ink.setTransform(1, 0, 0, 1, 0, 0);
+        ink.clearRect(0, 0, 192, 144);
+        ink.setTransform(3, 0, 0, 3, 96 - 3 * x, 72 - 3 * y);
+        ink.save();
+        ink.translate(w * 0.125 * p.ParamEyeBallX, -h * 0.115 * p.ParamEyeBallY);
+        this.layer(ink, "iris");
+        if (p.ParamEyeStarry > 0.01) {
+          ink.translate(x, y);
+          ink.globalAlpha = p.ParamEyeStarry;
+          ink.fillStyle = "#fff7b2";
+          ink.beginPath();
+          for (let j = 0; j < 8; j++) {
+            const r = h * (j % 2 ? 0.115 : 0.42);
+            ink.lineTo(Math.cos(j * Math.PI / 4) * r, Math.sin(j * Math.PI / 4) * r);
+          }
+          ink.closePath();
+          ink.fill();
+        }
+        ink.restore();
+        ink.globalCompositeOperation = "destination-in";
+        this.layer(ink, "whites");
+        ink.globalCompositeOperation = "source-over";
+        ctx.drawImage(this.patch, x - 32, y - 24, 64, 48);
+        this.layer(ctx, "lashes");
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    mouth(ctx, p, face2) {
+      const [x, y, w, tilt] = this.a.mouth;
+      const open = p.ParamMouthOpenY, smile = p.ParamMouthForm;
+      if (open < 0.04 && face2.id === "default") return this.layer(ctx, "lips");
+      ctx.save();
+      ctx.translate(x + 4 * p.ParamMouthX, y);
+      ctx.rotate(tilt - p.ParamMouthX * 0.17);
+      const round = face2.id === "surprised" || face2.id === "sleepy";
+      const r = w * (round ? 0.21 : face2.id === "shy" ? 0.26 : 0.45 + smile * 0.077);
+      const lift = round ? 0 : smile * 3.8;
+      const gap = open * (round ? 17 : 13);
+      ctx.beginPath();
+      ctx.moveTo(-r, -lift);
+      ctx.bezierCurveTo(-r * 0.6, lift - gap * 0.52, r * 0.6, lift - gap * 0.52, r, -lift);
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#84393a";
+      ctx.lineWidth = 1.38;
+      if (open > 0.05) {
+        ctx.bezierCurveTo(r * 0.56, lift + gap * 1.03, -r * 0.56, lift + gap * 1.03, -r, -lift);
+        ctx.closePath();
+        ctx.fillStyle = "#822d3b";
+        ctx.fill();
+        ctx.stroke();
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = "#f48483";
+        ctx.beginPath();
+        ctx.ellipse(0, lift + gap * 0.73, r * 0.91, gap * 0.46, 0, 0, tau);
+        ctx.fill();
+        if (smile > 0.25 && gap > 3) {
+          ctx.fillStyle = "#fff5ea";
+          ctx.fillRect(-r, -gap, r * 2, gap * 0.79 + lift * 0.6);
+        }
+        ctx.restore();
+      } else ctx.stroke();
+      ctx.restore();
+    }
+    draw(ctx, preset = presets[0], p = pose(preset)) {
+      const a = this.a, [nx, ny] = a.pivot;
+      ctx.save();
+      pivot(ctx, nx, a.height, 0, 1, 1 + 34e-4 * p.ParamBreath);
+      const head = () => {
+        ctx.translate(p.ParamAngleX, p.ParamAngleY);
+        pivot(ctx, nx, ny, p.ParamAngleZ);
+      };
+      ctx.save();
+      head();
+      pivot(ctx, nx, ny * 0.46, p.ParamHair);
+      this.layer(ctx, "rear");
+      ctx.restore();
+      this.layer(ctx, "body");
+      head();
+      ctx.save();
+      pivot(ctx, nx, ny, 0, 1 + p.ParamCheekPuff * 0.045, 1);
+      this.layer(ctx, "head");
+      ctx.restore();
+      if (p.ParamCheek > 0.01) for (const [x, y, , h] of a.eyes) {
+        const ink = this.ink;
+        ink.setTransform(1, 0, 0, 1, 0, 0);
+        ink.clearRect(0, 0, 192, 144);
+        ink.setTransform(3, 0, 0, 3, 96 - 3 * x, 72 - 3 * (y + h * 0.77));
+        ink.save();
+        ink.translate(x + (nx - x) * 0.12, y + h * 0.77);
+        ink.rotate(a.angle);
+        ink.scale(1, 0.52);
+        const g = ink.createRadialGradient(0, 0, 0, 0, 0, 17);
+        g.addColorStop(0, "rgba(243,72,86," + p.ParamCheek * 0.63 + ")");
+        g.addColorStop(1, "rgba(243,72,86,0)");
+        ink.fillStyle = g;
+        ink.fillRect(-17, -17, 34, 34);
+        ink.restore();
+        ink.globalCompositeOperation = "destination-in";
+        this.layer(ink, "head");
+        ink.globalCompositeOperation = "source-over";
+        ctx.drawImage(this.patch, x - 32, y + h * 0.77 - 24, 64, 48);
+      }
+      this.eye(ctx, p, 0);
+      this.eye(ctx, p, 1);
+      this.mouth(ctx, p, preset);
+      pivot(ctx, nx, ny * 0.36, -p.ParamHair * 0.84);
+      this.layer(ctx, "fringe");
+      ctx.restore();
+    }
+  };
+
+  // web/scenery.js
+  function landscape(canvas2) {
+    const ctx = canvas2.getContext("2d");
+    let seed = 137;
+    const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const box = (x, y, w, h, c) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    };
+    const sky = ctx.createLinearGradient(0, 0, 0, 212);
+    sky.addColorStop(0, "#73b3ce");
+    sky.addColorStop(0.55, "#b4dfdf");
+    sky.addColorStop(1, "#fff0c5");
+    box(0, 0, 376, 336, sky);
+    for (let y = -29; y <= 29; y++) {
+      const dx = Math.sqrt(29 * 29 - y * y);
+      box(283 - dx, 83 + y, dx * 2, 1, "#fff5cf");
+    }
+    for (const [x, y, w] of [[18, 81, 78], [81, 53, 49], [266, 92, 55], [337, 67, 64], [125, 119, 87], [307, 137, 75], [15, 115, 51]]) {
+      for (let i = 0; i < 16; i++) {
+        const s = rand() * 2 - 1, h = (1 - s * s) * w * (0.08 + rand() * 0.28) + 1;
+        box(x + s * w * 0.6, y - h, w * 0.43, h, "#fff9e4");
+      }
+      box(x - w * 0.8, y, w * 1.7, 2, "#fffaea");
+      box(x - w * 0.37, y + 5, w, 1, "#f7f3dc");
+    }
+    for (let i = 0; i < 7; i++) {
+      const x = 222 + rand() * 74, y = 64 + rand() * 32;
+      box(x, y, 3, 1, "#547a86");
+      box(x + 2, y + 1, 2, 1, "#547a86");
+      box(x + 4, y, 2, 1, "#547a86");
+    }
+    for (let layer = 0; layer < 3; layer++) {
+      const colors = ["#94b8bf", "#719eaa", "#498792"];
+      let prev = 0;
+      for (let x = 0; x < 376; x++) {
+        prev = 0.84 * prev + (rand() - 0.48) * 4;
+        const y = 139 + layer * 25 + 21 * Math.sin(x * 0.029 + layer * 0.87) + 11 * Math.cos(x * 0.082 + layer) + prev;
+        box(x, y, 1, 250, colors[layer]);
+        if (layer === 0 && y < 127) box(x, y, 1, (127 - y) * 0.5 + rand() * 3, "#e2e7dc");
+      }
+    }
+    const turret = (x, y, w, h) => {
+      box(x, y, w, h, "#9b9eaa");
+      box(x, y, w * 0.64, h, "#e4d6ba");
+      box(x - 1, y - 2, w + 2, 3, "#fcdfb7");
+      for (let d = 0; d < w * 1.4; d++) box(x - 2 + d * 0.45, y - 3 - d, w + 4 - d * 0.9, 1, d > w ? "#794958" : "#a65554");
+      for (let j = 0; j < 3; j++) for (let k = 0; k < 2; k++) box(x + 2 + k * w * 0.41, y + 4 + j * 9, 2, 4, "#597789");
+      box(x + w / 2, y - w * 1.4 - 10, 1, 11, "#6c6e75");
+      box(x + w / 2, y - w * 1.4 - 10, 8, 4, "#c95c51");
+    };
+    box(24, 133, 83, 46, "#c8c2b2");
+    for (const args of [[41, 112, 15, 57], [54, 99, 17, 83], [72, 118, 11, 51], [32, 127, 12, 52], [60, 128, 18, 48], [88, 137, 10, 36], [19, 142, 10, 37]]) turret(...args);
+    const tree = (x, y, h, c) => {
+      box(x, y - h, 2, h, c);
+      for (let j = 0; j < h; j += 2) {
+        const w = 1 + j * (0.16 + 0.12 * rand());
+        box(x - w, y - h + j, w * 2, 2, c);
+      }
+    };
+    for (let i = 0; i < 376; i++) {
+      const y = 190 + Math.sin(i / 32) * 11 - Math.abs(i - 188) * 0.16;
+      box(i, y, 1, 199, "#427878");
+      if (rand() < 0.48) tree(i, y + 3, 6 + rand() * 13, "#427878");
+    }
+    box(0, 196, 376, 103, "#84bdba");
+    for (let i = 0; i < 300; i++) box(rand() * 376, 196 + rand() * 68, rand() * 16, 1, rand() < 0.6 ? "#abdbca" : "#72aeaf");
+    for (let layer = 0; layer < 3; layer++) {
+      const c = ["#315e67", "#244956", "#183945"][layer];
+      for (let n = 0; n < 120; n++) {
+        const x = rand() * 376, d = Math.abs(188 - x) / 188;
+        const y = 278 + layer * 30 - d * 46;
+        tree(x, y, (9 + rand() ** 2 * 87) * d + 15, c);
+        box(x, y, 8, 120, c);
+      }
+    }
+    for (let i = 0; i < 420; i++) {
+      const x = rand() * 376, y = 335 - rand() * Math.abs(x - 188) * 0.45;
+      box(x, y, 2, 5, "#50776a");
+      if (rand() > 0.74) box(x, y - 1, 2, 2, rand() < 0.6 ? "#ffce79" : "#f08f66");
+    }
+  }
+
+  // web/guide.js
+  var import_atlas2 = __toESM(require_atlas());
+  function guide(a) {
+    const canvas2 = document.createElement("canvas");
+    canvas2.width = import_atlas2.width;
+    canvas2.height = import_atlas2.height;
+    const ctx = canvas2.getContext("2d");
+    const x = (a.eyes[0][0] + a.eyes[1][0]) / 2, y = (a.eyes[0][1] + a.eyes[1][1]) / 2;
+    const line = "#254257", white = "#faf5df";
+    function ellipse(cx, cy, w, h, fill, stroke, tilt = 0) {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, w, h, tilt, 0, Math.PI * 2);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+      }
+    }
+    function path(d, stroke, fill) {
+      const p = new Path2D(d);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill(p);
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.stroke(p);
+      }
+    }
+    for (const [name, [u, v, w, h]] of Object.entries(import_atlas2.regions)) {
+      const [ox, oy, span] = (0, import_atlas2.frame)(a, name);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(u, v, w, h);
+      ctx.clip();
+      ctx.translate(u, v);
+      ctx.scale(w / span, w / span);
+      ctx.translate(-ox, -oy);
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a.angle);
+      if (name === "body") {
+        ctx.rotate(-a.angle);
+        path("M-25 30H25V63 Q82 70 95 93L146 395 91 416 72 292 90 417 50 828H6L0 508 -6 828H-50L-90 417 -72 292 -91 416 -146 395 -95 93 Q-82 70 -25 63Z", line, "#24415a");
+        path("M-91 92L-49 76 0 113 49 76 91 92 62 274H-62Z", line, a.color);
+        path("M-75 80L-25 59 0 82 25 59 75 80 0 128Z", line, white);
+        path("M0 99L15 116 0 139 -15 116Z", line, "#f6bd56");
+        path("M0 140V270 M-64 134L-56 245 M64 134L56 245", "#ffffff73");
+      }
+      if (name === "head") {
+        ellipse(0, -8, 71, 78, white, line);
+        ellipse(0, -8, 64, 71, null, "#d1d6c5");
+        ctx.setLineDash([2, 5]);
+        path("M-60 0H60 M0 -75V60", "#ccceb9");
+      }
+      if (name === "rear") {
+        ellipse(0, -12, 82, 85, a.color, line);
+        for (const s of [-1, 1]) ellipse(71 * s, -2, 16, 23, "#f5c56e", line);
+      }
+      if (name === "fringe") {
+        path("M-74 -31Q-69 -91 0 -91T74 -31Q0 -69 -74 -31Z", line, a.color);
+        path("M0 -86L14 -68 0 -50 -14 -68Z", line, "#ffd378");
+      }
+      ctx.restore();
+      for (const [cx, cy, ew, eh] of a.eyes) {
+        if (name === "whites") ellipse(cx, cy, ew * 0.51, eh * 0.54, "white", null, a.angle);
+        if (name === "iris") {
+          ellipse(cx, cy, ew * 0.35, eh * 0.54, a.color, line);
+          ellipse(cx, cy, ew * 0.18, eh * 0.37, line);
+          ellipse(cx - 2, cy - 4, 3, 3, white);
+        }
+        if (name === "lashes") ellipse(cx, cy, ew * 0.51, eh * 0.54, null, line, a.angle);
+        if (name === "brows" || name === "shut") {
+          ctx.save();
+          ctx.translate(cx, cy - (name === "shut" ? 0 : 18));
+          ctx.rotate(a.angle);
+          ctx.lineWidth = 3;
+          path(name === "shut" ? "M-12 0Q0 7 12 0" : "M-10 0Q0 -6 10 0", line);
+          ctx.restore();
+        }
+      }
+      if (name === "lips") {
+        ctx.translate(a.mouth[0], a.mouth[1]);
+        ctx.rotate(a.mouth[3]);
+        path("M-11 0Q0 4 11 0", line);
+      }
+      ctx.restore();
+    }
+    return canvas2;
+  }
+
+  // web/app.js
+  var $ = (id) => document.getElementById(id);
+  var embedded = JSON.parse($("data").textContent);
+  var models = [];
+  var real = /* @__PURE__ */ new Set();
+  var lines = ["天亮了，一起出發吧。", "太好了！終於看見城堡了！", "慢一點，橋上好像有人。", "放心，這條路我熟得很！", "讓我再睡五分鐘……", "才、才沒有在等你呢。", "哇！城裡正在放煙火！", "我就知道你會跟上來。"];
+  var actor = 0;
+  var face = 0;
+  var zoom = 1;
+  var playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var time = 0;
+  var last = 0;
+  var gx = 0;
+  var gy = 0;
+  var pad = (n) => String(n).padStart(2, "0");
+  var press = (btn, val) => btn.setAttribute("aria-pressed", String(val));
+  function notice(text) {
+    $("notice").textContent = text;
+    $("hint").hidden = !text;
+  }
+  function command() {
+    const n = $("slot").value;
+    const code = ["\\F" + n + "[" + actors_default[actor].name + "_" + presets[face].id + "]"];
+    if (!$("blink").checked) code.push("\\BL[" + n + ",OFF]");
+    if ($("talk").checked) code.push("\\SP[" + n + ",ON]");
+    if ($("track").checked) code.push("\\SE[" + n + ",mouse]");
+    $("cmd").textContent = code.join("");
+    $("copy").textContent = "複製";
+  }
+  function card(parent, text, i, fn) {
+    const btn = document.createElement("button");
+    const c = document.createElement("canvas");
+    c.width = 180;
+    c.height = 166;
+    if (parent === "expressions") {
+      const tag = document.createElement("i");
+      tag.textContent = pad(i + 1);
+      btn.append(tag);
+    }
+    btn.append(c, text);
+    btn.onclick = fn;
+    $(parent).append(btn);
+  }
+  function thumbnail(canvas2, model, preset) {
+    const ctx = canvas2.getContext("2d", { willReadFrequently: true });
+    const [x, y, size] = model.a.crop;
+    ctx.clearRect(0, 0, canvas2.width, canvas2.height);
+    ctx.save();
+    ctx.translate(canvas2.width / 2, 3);
+    const k = canvas2.height / size;
+    ctx.scale(k, k);
+    ctx.translate(-x - size * 0.5, -y);
+    model.draw(ctx, preset);
+    ctx.restore();
+  }
+  function refresh() {
+    const a = actors_default[actor], p = presets[face];
+    for (const [id, i] of [["actors", actor], ["expressions", face], ["zooms", zoom]]) {
+      Array.from($(id).children).forEach((btn, j) => {
+        press(btn, j === i);
+        if (id === "actors") thumbnail(btn.querySelector("canvas"), models[j], presets[0]);
+        if (id === "expressions") thumbnail(btn.querySelector("canvas"), models[actor], presets[j]);
+      });
+    }
+    $("who").textContent = a.name;
+    $("line").textContent = lines[face];
+    $("emotion").textContent = p.name;
+    $("number").textContent = pad(face + 1) + " / 08";
+    $("origin").textContent = real.has(actor) ? "原圖角度 · 10 部件" : "參數示意圖";
+    $("download").hidden = real.has(actor);
+    $("params").replaceChildren();
+    for (const [key, val] of Object.entries(p.params)) {
+      const k = document.createElement("dt"), v = document.createElement("dd");
+      k.textContent = key;
+      v.textContent = val;
+      $("params").append(k, v);
+    }
+    press($("play"), playing);
+    $("play").textContent = playing ? "Ⅱ　播放中" : "▶　已暫停";
+    command();
+    render();
+  }
+  function render() {
+    const model = models[actor];
+    if (!model) return;
+    const a = model.a, p = presets[face];
+    const ctx = $("portrait").getContext("2d");
+    const options = {
+      talk: $("talk").checked,
+      blink: $("blink").checked,
+      x: $("track").checked ? gx : 0,
+      y: $("track").checked ? gy : 0
+    };
+    const [left, , size] = a.crop;
+    ctx.clearRect(0, 0, 1128, 1008);
+    ctx.save();
+    ctx.translate(564, zoom === 0 ? 87 : zoom === 2 ? 28 : 61);
+    const s = [688 / a.height, 898 / 433, 725 / size][zoom];
+    ctx.scale(s, s);
+    ctx.translate(-(zoom === 0 ? a.width * 0.5 : left + size * 0.5), 0);
+    model.draw(ctx, p, pose(p, time, options));
+    ctx.restore();
+  }
+  function animate(t) {
+    if (playing && t - last >= 1e3 / 35) {
+      time += Math.min(0.1, (t - last) / 1e3);
+      last = t;
+      render();
+    }
+    requestAnimationFrame(animate);
+  }
+  function report() {
+    let ok = 0;
+    $("results").replaceChildren();
+    const sample = document.createElement("canvas");
+    sample.width = 180;
+    sample.height = 166;
+    const ctx = sample.getContext("2d", { willReadFrequently: true });
+    for (const [i, a] of actors_default.entries()) {
+      const tr = $("results").insertRow();
+      tr.insertCell().textContent = a.name;
+      const seen = /* @__PURE__ */ new Set();
+      for (const [j, p] of presets.entries()) {
+        const btn = document.createElement("button");
+        btn.setAttribute("aria-label", a.name + " " + p.name);
+        if (real.has(i)) {
+          thumbnail(sample, models[i], p);
+          const pix = ctx.getImageData(0, 0, 180, 166).data;
+          let hash = 5381, n = 0;
+          for (let k = 0; k < pix.length; k += 4) if (pix[k + 3] > 100) {
+            hash = (hash * 33 ^ pix[k] ^ pix[k + 1] << 8 ^ pix[k + 2] << 16) >>> 0;
+            n++;
+          }
+          const valid = n > 1e3 && !seen.has(hash);
+          seen.add(hash);
+          btn.textContent = valid ? "✓ 通過" : n <= 1e3 ? "空白" : "重複";
+          if (valid) ok++;
+          else btn.dataset.fail = "true";
+          btn.onclick = () => {
+            actor = i;
+            face = j;
+            refresh();
+            document.querySelector(".stage").scrollIntoView({ block: "center" });
+          };
+        } else {
+          btn.textContent = "待匯入";
+          btn.disabled = true;
+        }
+        tr.insertCell().append(btn);
+      }
+    }
+    $("total").textContent = ok + " / 24";
+    $("summary").textContent = "檢查每張臉部預覽是否有內容，並比對同一角色的八個表情是否相異。點選結果可查看畫面。" + (embedded.mz && real.size === 3 ? "　製作時另通過 MZ " + embedded.mz + " 的對話與存讀測試。" : "");
+  }
+  async function install(i, url) {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const model = new Puppet(actors_default[i], image);
+    models[i] = model;
+    real.add(i);
+  }
+  async function importFiles(files) {
+    const errors = [];
+    let first = null;
+    for (const f of files) {
+      const i = actors_default.findIndex((a) => f.name.toLowerCase() === a.id + ".png");
+      if (i === -1) {
+        errors.push("無法辨識 " + f.name);
+        continue;
+      }
+      const url = URL.createObjectURL(f);
+      try {
+        await install(i, url);
+        first ??= i;
+      } catch {
+        errors.push(f.name + " 請選打包完成的 1834 × 2048 PNG，不能直接使用原圖。");
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+    if (first !== null) {
+      actor = first;
+      embedded.mz = null;
+    }
+    notice(errors.join("　") || (real.size < 3 ? "已匯入 " + real.size + " 位，未匯入的角色顯示參數示意圖。" : ""));
+    refresh();
+    report();
+  }
+  async function main() {
+    var _a;
+    landscape($("world"));
+    for (const [i, a] of actors_default.entries()) {
+      if ((_a = embedded.images) == null ? void 0 : _a[a.name]) await install(i, "data:image/png;base64," + embedded.images[a.name]);
+      else models[i] = new Puppet(a, guide(a));
+      card("actors", a.name, i, () => {
+        actor = i;
+        refresh();
+      });
+    }
+    if (!real.size) notice("目前顯示示意人偶。持有 MZ 授權者可將 img/pictures/Live2D/ 的三張 PNG 一起拖入此頁，僅供 RPG Maker 遊戲開發。");
+    const row = $("thead").insertRow();
+    for (const name of ["角色", ...presets.map((p) => p.name)]) {
+      const h = document.createElement("th");
+      h.textContent = name;
+      h.dataset.num = pad(row.children.length);
+      row.append(h);
+    }
+    presets.forEach((p, i) => {
+      card("expressions", p.name, i, () => {
+        face = i;
+        refresh();
+      });
+      $("slot").add(new Option(i + 1, i + 1));
+    });
+    $("slot").onchange = command;
+    for (const id of ["talk", "blink", "track"]) $(id).onchange = () => {
+      command();
+      render();
+    };
+    Array.from($("zooms").children).forEach((btn, i) => btn.onclick = () => {
+      zoom = i;
+      refresh();
+    });
+    $("next").onclick = () => {
+      face = (face + 1) % 8;
+      refresh();
+    };
+    $("play").onclick = () => {
+      playing = !playing;
+      last = performance.now();
+      refresh();
+    };
+    const stage = document.querySelector(".stage");
+    stage.onpointermove = (e) => {
+      const r = stage.getBoundingClientRect();
+      gx = 2 * (e.clientX - r.left) / r.width - 1;
+      gy = 1 - 2 * (e.clientY - r.top) / r.height;
+    };
+    stage.onpointerleave = () => {
+      gx = gy = 0;
+    };
+    $("import").onclick = () => $("files").click();
+    $("download").onclick = () => {
+      if (real.has(actor)) return;
+      const a = document.createElement("a");
+      a.download = actors_default[actor].name + ".png";
+      a.href = models[actor].image.toDataURL();
+      a.click();
+    };
+    $("files").onchange = async (e) => {
+      await importFiles(e.target.files);
+      e.target.value = "";
+    };
+    document.ondragover = (e) => e.preventDefault();
+    document.ondrop = (e) => {
+      e.preventDefault();
+      importFiles(e.dataTransfer.files);
+    };
+    $("copy").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($("cmd").textContent);
+        $("copy").textContent = "已複製";
+      } catch {
+        const sel = getSelection();
+        sel.selectAllChildren($("cmd"));
+        $("copy").textContent = document.execCommand("copy") ? "已複製" : "請手動複製";
+      }
+    };
+    refresh();
+    report();
+    requestAnimationFrame(animate);
+  }
+  main().catch((e) => notice("載入失敗，請檢查貼圖。" + e.message));
+})();
+</script>
+</body></html>
