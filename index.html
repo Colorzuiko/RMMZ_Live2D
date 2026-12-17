@@ -69,6 +69,11 @@ input[type=checkbox]:before{content:"";display:block;width:14px;height:14px;bord
 input[type=checkbox]:checked:before{transform:translateX(14px)}
 select{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:3px 5px;background:#fff}
 .code{background:#eff2ee;padding:6px 6px 6px 14px;gap:6px;border-radius:11px}
+#speech{width:100%;border:1px solid var(--line);padding:9px 12px;border-radius:8px;background:white;font:inherit;color:inherit}
+.panel .tip{letter-spacing:0;line-height:1.55;font-family:inherit;font-size:13px;font-weight:400}
+.dialog p{overflow-wrap:anywhere;max-height:5em;overflow:auto}
+@media(max-width:520px){#manual{font-size:12px;white-space:nowrap}nav{gap:6px!important}.brand small{display:none}}
+@media(max-width:370px){.brand svg,#import svg{display:none}}
 code{font:14px/1.35 ui-monospace,monospace;flex:1;overflow-wrap:anywhere;user-select:all}
 #copy{font-size:14px;padding:8px 16px}
 #hint:not([hidden]){display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;background:#fdf6df;border:1px solid #e6d7b5;color:#70562d;padding:10px 16px;margin:20px 0 -8px;border-radius:10px;font-size:14px}
@@ -116,7 +121,7 @@ aside{padding-top:22px;color:#52656b;font-size:13px;line-height:1.8}
 <header><div class="wrap banner">
 <div class="brand"><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path fill="#24394b" d="M0 10h6V5h5V1h12v4h5v5h6v11h-4v5h-5v5h-4v5h-8v-5H9v-5H4v-5H0Z"/><path fill="#f4c469" d="M4 13h26v6h-4v5h-5v5h-8v-5H8v-5H4Z"/><path fill="#fff2b9" d="M7 8h6V5h8v3h5v3H7zm5 6h5v10h-3v-5h-2Z"/></svg>
 <div><strong>動態立繪測試室</strong><small>RPG MAKER MZ　/　LIVE2D PORTRAIT</small></div></div>
-<nav><a id="repo" href="https://github.com/Colorzuiko/RMMZ_Live2D" target="_blank" rel="noopener">GitHub ↗</a>
+<nav><a id="manual" href="docs/guide.html" target="_blank" rel="noopener">操作教學 ↗</a>
 <button id="import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v4h18v-4M12 16V3m-6 6 6-6 6 6"/></svg>匯入貼圖</button>
 <input type="file" id="files" multiple accept="image/png" hidden></nav>
 </div></header>
@@ -138,7 +143,9 @@ aside{padding-top:22px;color:#52656b;font-size:13px;line-height:1.8}
 <div class="cards" id="expressions"></div>
 <div class="switches"><label><input type="checkbox" id="blink" checked>眨眼</label><label><input type="checkbox" id="talk">說話</label><label><input type="checkbox" id="track">視線跟隨</label></div>
 <div class="label"><h2>顯示文字</h2><label>槽位 <select id="slot" aria-label="指令槽位"></select></label></div>
+<input id="speech" type="text" aria-label="自訂台詞" placeholder="輸入台詞，留空只複製控制碼">
 <div class="code"><code id="cmd"></code><button id="copy">複製</button></div>
+<small class="tip">貼入 MZ「顯示文字」的本文。讀完退場請在下一行事件指令選「清空立繪」。</small>
 </section>
 </div>
 <section class="report">
@@ -148,7 +155,7 @@ aside{padding-top:22px;color:#52656b;font-size:13px;line-height:1.8}
 <details><summary>目前表情的參數</summary><dl id="params"></dl></details>
 </section>
 <aside>三位 Actor 僅供正規使用者用於 RPG Maker 遊戲開發。原始角色與美術版權歸軟體開發商及原權利人所有。<br>RPG Maker MZ ©Gotcha Gotcha Games Inc./YOJI OJIMA 2020　<a href="https://github.com/Colorzuiko/RMMZ_Live2D/blob/main/img/pictures/Live2D/README.md" target="_blank" rel="noopener">素材使用聲明 ↗</a></aside>
-<footer><span>Live2DPortrait　·　程式 MIT　·　v1.0.0</span><a href="https://github.com/Colorzuiko/RMMZ_Live2D/blob/main/workflow.md" target="_blank" rel="noopener">拆件與測試教學 ↗</a></footer>
+<footer><a href="https://github.com/Colorzuiko/RMMZ_Live2D" target="_blank" rel="noopener">GitHub　·　程式 MIT　·　v1.0.0</a><a href="https://github.com/Colorzuiko/RMMZ_Live2D/blob/main/workflow.md" target="_blank" rel="noopener">拆件與測試教學 ↗</a></footer>
 </main>
 <script type="application/json" id="data">{}</script>
 <script>(() => {
@@ -665,6 +672,11 @@ aside{padding-top:22px;color:#52656b;font-size:13px;line-height:1.8}
     if (!$("blink").checked) code.push("\\BL[" + n + ",OFF]");
     if ($("talk").checked) code.push("\\SP[" + n + ",ON]");
     if ($("track").checked) code.push("\\SE[" + n + ",mouse]");
+    const speech = $("speech").value;
+    $("line").textContent = speech || lines[face];
+    $("speech").placeholder = $("talk").checked ? "輸入台詞，留空時使用預覽中的示範句" : "輸入台詞，留空只複製控制碼";
+    if ($("talk").checked) code.push(speech || lines[face], "\\SP[" + n + ",OFF]");
+    else code.push(speech);
     $("cmd").textContent = code.join("");
     $("copy").textContent = "複製";
   }
@@ -704,7 +716,6 @@ aside{padding-top:22px;color:#52656b;font-size:13px;line-height:1.8}
       });
     }
     $("who").textContent = a.name;
-    $("line").textContent = lines[face];
     $("emotion").textContent = p.name;
     $("number").textContent = pad(face + 1) + " / 08";
     $("origin").textContent = real.has(actor) ? "原圖角度 · 10 部件" : "參數示意圖";
@@ -855,6 +866,7 @@ aside{padding-top:22px;color:#52656b;font-size:13px;line-height:1.8}
       $("slot").add(new Option(i + 1, i + 1));
     });
     $("slot").onchange = command;
+    $("speech").oninput = command;
     for (const id of ["talk", "blink", "track"]) $(id).onchange = () => {
       command();
       render();

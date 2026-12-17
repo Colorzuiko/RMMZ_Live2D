@@ -96,6 +96,10 @@ withBrowser(async page=>{
   await page.evaluate(()=>{$gameMessage.add('\\LDF[1,sleepy]\\DE[2]慢一點。')})
   await ready(2)
   assert.equal(await page.evaluate(()=>Live2DPortrait.status(1).face),'sleepy')
+  await page.waitForFunction(()=>SceneManager._scene._messageWindow.pause&&!SceneManager._scene._messageWindow._waitCount)
+  await page.keyboard.down('Enter')
+  await page.waitForFunction(()=>!$gameMessage.isBusy())
+  await page.keyboard.up('Enter')
   await page.evaluate(()=>Live2DPortrait.clear())
   await ready(0)
   assert(await page.evaluate(()=>{
@@ -108,6 +112,7 @@ withBrowser(async page=>{
   await page.waitForFunction(()=>SceneManager._scene._portraitLabStage.views.get(1)?.lastFace==='amused')
   await page.evaluate(()=>Live2DPortrait.clear())
   await ready(0)
+  await require('./lesson.cjs')(page,proof,ready)
   assert.deepEqual(missed,[])
   const hash=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,file)))
   for(const name of names)hash.update(fs.readFileSync(path.join(out,'game/img/pictures/Live2D',name+'.png')))

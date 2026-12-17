@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live2DPortrait.js｜RPG Maker MZ 事件操作教學</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ec;color:#233a49;font:16px/1.75 "PingFang TC","Microsoft JhengHei",sans-serif}
+main,nav{max-width:1140px;margin:auto;padding-inline:24px}header{background:#193749;color:#fff}nav,.row,footer{display:flex;gap:16px;align-items:center;justify-content:space-between}
+nav{padding-block:15px}nav b{letter-spacing:.03em}a{color:#176353;font-weight:600;text-underline-offset:4px}nav a{color:#ffdc8e;font-size:14px;text-decoration:none}
+h1{font-size:clamp(26px,4vw,38px);margin:25px 0 0;line-height:1.35}h2{font-size:22px;margin:0 0 12px}h3{margin:0;font-size:18px}p{margin:.55em 0}b,strong{font-weight:700}
+section,details{background:#fffefa;padding:24px;border:1px solid #d7dfd9;border-radius:15px;margin-top:20px;scroll-margin-top:10px}section>p:first-child{margin-top:0}
+.grid{display:grid;gap:20px;grid-template-columns:1.35fr 1fr}.grid>div{min-width:0}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 16px}
+button{line-height:1.4;font-family:inherit;font-size:14px;font-weight:600;padding:10px 15px;border:1px solid #cfdbd3;border-radius:8px;background:#f3f6f1;color:#235465;cursor:pointer}
+button:hover{border-color:#235465}button[aria-pressed=true],.primary{background:#205a6b;border-color:#205a6b;color:#fff}button:disabled{cursor:default;opacity:.43}
+img{width:100%;display:block;border-radius:10px}code,pre{font:14px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap;color:#173e50}pre{padding:14px 16px;background:#edf3ef;border-radius:9px;margin:10px 0}
+#code{user-select:all;font-size:15px}#check{color:#20604e;border-left:3px solid #ddb454;padding-left:12px}
+small,.note,footer{font-size:14px;color:#54686c}summary{cursor:pointer;font-size:18px;font-weight:bold}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:14px 0}th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #dce3de}th{background:#edf3ef}td:first-child{min-width:96px}ol{margin:6px 0;padding-left:1.4em}li+li{margin-top:5px}.strip{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.strip code{background:#edf3ef;border-radius:6px;padding:4px 9px}
+footer{padding:25px 0;flex-wrap:wrap}#extra{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:870px){.grid{grid-template-columns:1fr;gap:10px}main,nav{padding-inline:14px}section,details{padding:16px}.tabs button{flex:auto}header nav{flex-wrap:wrap;gap:5px 18px}button{padding:9px}th,td{font-size:14px;padding:7px 5px}.row{gap:5px;flex-wrap:wrap}td:first-child{min-width:70px}h2{font-size:20px}pre{padding:10px}code,pre{font-size:13px}}
+@media print{.tabs,button,nav a{display:none}section,details{break-inside:avoid}}
+</style>
+<header><nav><b>RPG Maker MZ　/　Live2DPortrait.js</b><div id="extra"><a href="#start">安裝</a><a href="#event">對話實作</a><a href="#menu">插件指令</a><a href="#codes">控制碼</a></div></nav></header>
+<main>
+<h1>做一段會換表情的 NPC 對話</h1>
+<p>先讓左邊的劍士開口，再讓同伴接話。整段只用一個地圖事件，不用寫 JavaScript，也不用申請 API 金鑰。</p>
+<section id="start"><div class="grid"><div>
+<h2>01　放入檔案，啟用插件</h2>
+<p>關閉測試遊戲，找到 <code>game.rmmzproject</code> 所在的資料夾。將下載包內這四個檔案複製到對應位置，保留子目錄。<b>請勿用下載包的預覽頁覆蓋遊戲的 <code>index.html</code>。</b></p>
+<pre>js/plugins/Live2DPortrait.js
+img/pictures/Live2D/Actor1_1.png
+img/pictures/Live2D/Actor1_2.png
+img/pictures/Live2D/Actor1_4.png</pre>
+<p>在「工具 → 插件管理器」雙擊空白列，選 <b>Live2DPortrait</b>，狀態選 ON，確定並儲存。插件參數區留空是正常的。</p>
+</div><div>
+<h2>02　先讓一個人出場</h2>
+<ol><li>切到事件模式，雙擊玩家附近的空格。選一張 NPC 行走圖，優先級設「與人物相同」，觸發選「確定鍵」。</li>
+<li>雙擊「內容」空白列。第 3 頁選「插件指令 → Live2DPortrait → 顯示立繪」，選槽 1、Actor1_1、開心，其餘留預設。</li>
+<li>新增第 1 頁「顯示文字」，臉圖留空，本文填「一起出發吧！」。</li>
+<li>新增第 3 頁插件指令「清空立繪」。儲存、開始測試，面向 NPC 按確定。左側角色應在讀完按鍵後消失。</li></ol>
+</div></div></section>
+<section id="event">
+<h2>03　把單人測試換成三人對話</h2>
+<p>在同一個 NPC 事件，把剛才的三條指令換成下方五步。<b>前四步各新增一條「顯示文字」</b>，臉圖留空，位置選下方。名稱填在名稱欄，只把灰框內的一行貼入本文。</p>
+<div class="tabs" id="steps"></div>
+<div class="grid"><div>
+<img id="scene" src="lesson-1.jpg" alt="MZ 對話示範">
+<small id="caption"></small>
+</div><div aria-live="polite">
+<div class="row"><h3 id="which"></h3><button class="primary" id="copy">複製本文</button></div>
+<pre id="code"></pre>
+<p id="why"></p><p id="check"></p>
+<div class="row"><button id="back">← 上一步</button><small id="counter"></small><button id="next" class="primary">下一步 →</button></div>
+</div></div>
+<p class="note">畫面取自 MZ 1.10.0 的 1280 × 720 測試，城堡是教學用背景。插件沿用你自己的遊戲畫面。</p>
+</section>
+<section id="menu">
+<h2>04　從插件選單控制位置、嘴型和視線</h2>
+<p>在事件內容雙擊空白列，開啟<b>第 3 頁 → 插件指令 → Live2DPortrait</b>。下面是一個獨立的練習。按表格順序加入指令，只有第 4、8 步使用第 1 頁「顯示文字」。</p>
+<table><thead><tr><th>事件順序</th><th>在 MZ 填入的值</th></tr></thead><tbody>
+<tr><td>1　顯示立繪</td><td>槽 1，Actor1_1，預設。水平中心 24，頂端位置 10，縮放 90。數值欄不用輸入單位。</td></tr>
+<tr><td>2　設定視線</td><td>槽 1，左右 0.6、上下 0，讓角色看向畫面右側。兩個值都設 0 可回正。</td></tr>
+<tr><td>3　持續說話</td><td>槽 1，啟用 ON。嘴型會一直循環到下一次關閉。</td></tr>
+<tr><td>4　顯示文字</td><td>輸入「橋上有人嗎？」。這種做法會動嘴到玩家按鍵。</td></tr>
+<tr><td>5　持續說話</td><td>槽 1，啟用 OFF。嘴型回到目前表情。</td></tr>
+<tr><td>6　自動眨眼</td><td>槽 1，啟用 OFF，讓角色凝視。稍後要恢復可再設 ON。</td></tr>
+<tr><td>7　切換表情</td><td>槽 1，選 03 專注。位置、視線及開關保持不變。</td></tr>
+<tr><td>8　顯示文字</td><td>輸入「等等，我看清楚了。」。可以看到專注表情。</td></tr>
+<tr><td>9　收起立繪</td><td>槽 1。若要所有人退場，改選「清空立繪」。</td></tr></tbody></table>
+<p>水平中心是畫面寬度的百分比，50 置中。Y 以像素計，正值往下。縮放 100 適合半身，三人重疊可試 75，想看全身可先試 38。視線範圍為 −1 至 1，向右、向上是正值。</p>
+</section>
+<section id="codes">
+<h2>05　把範例改成你的台詞</h2>
+<p><code>\F2[Actor1_4_07]</code> 可以分成三段讀。<b>2</b> 是槽位，<b>Actor1_4</b> 是圖集名稱，<b>07</b> 是星芒驚喜。角色名中的底線要保留。</p>
+<div id="faces" class="strip"></div>
+<p>同槽同角色只換表情，換角色會重設位置、視線與開關。槽 1～8 的預設水平中心依序是 24%、76%、50%、38%、62%、12%、88%、50%。槽號愈大，重疊時愈靠前。</p>
+<table><thead><tr><th>顯示文字的本文</th><th>效果</th></tr></thead><tbody>
+<tr><td><code>\F1[Actor1_1_happy]</code></td><td>左側出場。happy 也可寫 02 或開心。省略表情時用預設。</td></tr>
+<tr><td><code>\LDF[1,focused]</code></td><td>只改已出場的槽 1。先顯示角色，才能指定它的表情。</td></tr>
+<tr><td><code>\SP[1,ON]你好！\SP[1,OFF]</code></td><td>只在兩個控制碼之間循環嘴型。快速跳字時效果會縮短。</td></tr>
+<tr><td><code>\BL[1,OFF]</code> / <code>\BL[1,ON]</code></td><td>停用或恢復自動眨眼。困倦、俏皮眨眼本身仍有閉眼效果。</td></tr>
+<tr><td><code>\SE[1,mouse]</code> / <code>\SE[1,front]</code></td><td>視線跟隨游標或回正。</td></tr>
+<tr><td><code>\DE[1]</code> / <code>\DE[ALL]</code></td><td>讀到時立即收起一人或全員。要等玩家按鍵再退場，改用下一條插件指令。</td></tr>
+</tbody></table>
+<h3>用預覽頁產生台詞</h3>
+<p>打開原始碼下載包中的 <code>index.html</code>，將三張圖集一起拖進網頁。選角色、表情與槽位，輸入台詞後按「複製」，貼入 MZ「顯示文字」本文。勾選「說話」會自動在句尾關閉嘴型循環。同槽同角色會沿用上次的眨眼與視線。要讓槽 1 恢復眨眼並回正，在下一句開頭加 <code>\BL[1,ON]\SE[1,front]</code>。</p>
+<h3>讓玩家按鍵後才變臉</h3>
+<pre>\F1[Actor1_1_happy]我找到路了！\!\LDF[1,surprised]咦？橋斷了！</pre>
+<p>把整行放進同一條「顯示文字」。MZ 的 <code>\!</code> 會等玩家按鍵，接著執行換表情，再印出後半句。</p>
+</section>
+<details><summary>進階用法　用 JavaScript 操作同一套槽位</summary>
+<p>在事件指令第 3 頁選「腳本」。第一段放在「顯示文字」前，第二段放在後面。若全部放在同一個腳本內，畫面來不及更新就會收起。</p>
+<pre>Live2DPortrait.show(1, "Actor1_1", "happy", 24, 10, 90)
+Live2DPortrait.gaze(1, 0.6, 0)
+Live2DPortrait.talk(1, true)</pre>
+<p>中間放一條「顯示文字」，例如「你好！」。接下來再加另一條「腳本」。</p>
+<pre>Live2DPortrait.talk(1, false)
+Live2DPortrait.hide(1)</pre>
+<p>也可用 <code>Live2DPortrait.status(1)</code> 查目前設定，空槽回傳 <code>null</code>。更多方法請見 GitHub README。</p></details>
+<details><summary>立繪沒出現、對話結束還在動，怎麼排查？</summary>
+<ul><li>找不到插件指令時，檢查檔名、啟用狀態，儲存專案後重啟編輯器與測試遊戲。</li><li>讀圖失敗時，核對 Live2D 子目錄與三張 1834 × 2048 圖集，別拿同名原始立繪替代。</li><li>控制碼直接印在畫面上時，確認本文只輸入一個半形反斜線，檢查是否有其他插件攔截 F、SP、SE 等控制碼。</li><li>角色沒有消失時，確認每個結尾分支都有收起或清空。插件會跨訊息保留立繪，也會隨遊戲存檔還原。</li><li>嘴型一直動時，在台詞末尾補同槽的 SP OFF。若停下來後仍然張嘴，換成預設表情再看。</li></ul></details>
+<footer><span>三位 Actor 僅供合法持有授權者用於 RPG Maker 遊戲開發。原始美術版權歸軟體開發商及原權利人所有。<br>RPG Maker MZ ©Gotcha Gotcha Games Inc./YOJI OJIMA 2020</span><a href="https://github.com/Colorzuiko/RMMZ_Live2D">GitHub 專案 ↗</a></footer>
+</main>
+<script>
+const rows=/* LESSON */
+const faces=/* FACES */
+const $=id=>document.getElementById(id)
+const clear={title:'清空立繪',explain:'在第四條訊息之後另加插件指令。這會等訊息關閉後才清空。不要把這行選單路徑貼進對話框。',check:'按確定關閉最後一句，畫面恢復原本的地圖。再次對話時從第一人重新開始。'}
+let current=0
+function show(i){
+  current=i
+  const row=rows[i]||clear
+  Array.from($('steps').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  $('scene').src=images[i]
+  $('scene').alt=row.title
+  $('caption').textContent=row===clear?'清空後只剩遊戲背景。':'第 '+(i+1)+' 條「顯示文字」執行後的畫面'
+  $('code').textContent=row.text||'第 3 頁 → 插件指令 → Live2DPortrait → 清空立繪'
+  $('which').textContent=row.name?'顯示文字　／　名稱填「'+row.name+'」':'插件指令　／　清空立繪'
+  $('why').textContent=row.explain
+  $('check').textContent=row.check
+  $('copy').hidden=!row.text
+  $('copy').textContent='複製本文'
+  $('back').disabled=i===0
+  $('next').textContent=i===4?'回第一步':'下一步 →'
+  $('counter').textContent=(i+1)+' / 5'
+}
+const images=/* IMAGES */
+for(const [i,row] of [...rows,clear].entries()){
+  const b=document.createElement('button')
+  b.textContent=(i+1)+'　'+row.title
+  b.onclick=()=>show(i)
+  $('steps').append(b)
+}
+for(const [i,f] of faces.entries()){
+  const c=document.createElement('code')
+  c.textContent='0'+(i+1)+' '+f.name+' '+f.id
+  $('faces').append(c)
+}
+$('next').onclick=()=>show((current+1)%5)
+$('back').onclick=()=>show(Math.max(0,current-1))
+$('copy').onclick=async()=>{
+  const value=$('code').textContent
+  let ok=false
+  try{await navigator.clipboard.writeText(value);ok=true}
+  catch{getSelection().selectAllChildren($('code'));ok=document.execCommand('copy')}
+  if(value===$('code').textContent)$('copy').textContent=ok?'已複製':'請手動複製'
+}
+show(0)
+</script></html>

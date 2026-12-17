@@ -9,15 +9,18 @@
  *
  * @command Show
  * @text 顯示立繪
+ * @desc 在指定槽放入角色。重新顯示會重設該槽的開關、位置與視線。
  * @arg slot
  * @text 槽位
  * @type number
  * @min 1
  * @max 8
+ * @desc 選畫面上的位置。預設 1 在左、2 在右、3 居中。後續操作沿用同一槽。
  * @default 1
  * @arg actor
  * @text 角色
  * @type select
+ * @desc 選擇對應的立繪圖集，與資料庫角色編號分開。
  * @option Actor1_1
  * @value Actor1_1
  * @option Actor1_2
@@ -28,6 +31,7 @@
  * @arg expression
  * @text 表情
  * @type select
+ * @desc 同槽換表情請用「切換表情」，保留位置、視線和嘴型開關。
  * @option 01 預設
  * @value default
  * @option 02 開心
@@ -55,25 +59,30 @@
  * @type number
  * @min -2048
  * @max 2048
+ * @desc 從畫面頂端往下量。數值愈大，角色愈靠下。
  * @default 10
  * @arg scale
  * @text 縮放（%）
  * @type number
  * @min 10
  * @max 300
+ * @desc 100 適合半身對話。三人太擠時可試 75，想看全身可試 38。
  * @default 100
  *
  * @command Face
  * @text 切換表情
+ * @desc 換掉已出場角色的表情，保留其他設定。
  * @arg slot
  * @text 槽位
  * @type number
  * @min 1
  * @max 8
+ * @desc 選畫面上的位置。預設 1 在左、2 在右、3 居中。後續操作沿用同一槽。
  * @default 1
  * @arg expression
  * @text 表情
  * @type select
+ * @desc 同槽換表情請用「切換表情」，保留位置、視線和嘴型開關。
  * @option 01 預設
  * @value default
  * @option 02 開心
@@ -94,11 +103,13 @@
  *
  * @command Talk
  * @text 持續說話
+ * @desc 循環嘴型會跨訊息持續。再執行一次並關閉，就會恢復表情嘴型。
  * @arg slot
  * @text 槽位
  * @type number
  * @min 1
  * @max 8
+ * @desc 選畫面上的位置。預設 1 在左、2 在右、3 居中。後續操作沿用同一槽。
  * @default 1
  * @arg enabled
  * @text 啟用
@@ -107,11 +118,13 @@
  *
  * @command Blink
  * @text 自動眨眼
+ * @desc 控制自動眨眼。困倦和俏皮眨眼本身的閉眼仍會保留。
  * @arg slot
  * @text 槽位
  * @type number
  * @min 1
  * @max 8
+ * @desc 選畫面上的位置。預設 1 在左、2 在右、3 居中。後續操作沿用同一槽。
  * @default 1
  * @arg enabled
  * @text 啟用
@@ -120,11 +133,13 @@
  *
  * @command Gaze
  * @text 設定視線
+ * @desc 先顯示立繪，再設定固定視線。水平、垂直都填 0 可取消跟隨並回正。
  * @arg slot
  * @text 槽位
  * @type number
  * @min 1
  * @max 8
+ * @desc 選畫面上的位置。預設 1 在左、2 在右、3 居中。後續操作沿用同一槽。
  * @default 1
  * @arg x
  * @text 左右（右為正）
@@ -143,28 +158,47 @@
  *
  * @command Hide
  * @text 收起立繪
+ * @desc 只收起所選槽位，其他角色繼續顯示。
  * @arg slot
  * @text 槽位
  * @type number
  * @min 1
  * @max 8
+ * @desc 選畫面上的位置。預設 1 在左、2 在右、3 居中。後續操作沿用同一槽。
  * @default 1
  *
  * @command Clear
  * @text 清空立繪
+ * @desc 收起所有立繪。放在最後一條顯示文字之後，讓玩家讀完再退場。
  *
  * @help
- * 三位 Actor 範例僅供正規使用者用於 RPG Maker 遊戲開發，角色素材不適用 MIT。
- * 原始角色與美術版權歸軟體開發商及原權利人所有。
- * RPG Maker MZ ©Gotcha Gotcha Games Inc./YOJI OJIMA 2020
- * 請放入打包後的貼圖至 img/pictures/Live2D/，請勿使用未拆分的原圖。
- * 本版只有原圖角度。請關閉其他使用相同控制碼的插件。
- * \F1[Actor1_1_happy]\SP[1,ON]出發吧！\SP[1,OFF]
- * \F2[Actor1_2_04]\LDF[1,focused]等一下。
- * \F3[Actor1_4_surprised]那是什麼？
+ * 【第一次使用】
+ * 把三張圖集放到 img/pictures/Live2D/，啟用本插件並重開測試遊戲。
+ * 本插件在事件中操作，不用設定全域參數。請關閉共用相同控制碼的插件。
+ * 在同一個 NPC 的事件內容中，依序新增以下三條指令。
+ * 1. 第 3 頁 → 插件指令 → Live2DPortrait → 顯示立繪。
+ *    槽 1、Actor1_1、開心，其餘欄位保留預設。
+ * 2. 第 1 頁 → 顯示文字。臉圖留空，輸入「一起出發吧！」。
+ * 3. 第 3 頁 → 插件指令 → Live2DPortrait → 清空立繪。
+ * 進入遊戲和 NPC 對話。按確定讀完後，左邊的角色就會消失。
+ *
+ * 【直接在顯示文字使用】
+ * 以下每一行各放進一條「顯示文字」，最後再加「清空立繪」。
+ * \F1[Actor1_1_happy]\SP[1,ON]天亮了，一起出發吧！\SP[1,OFF]
+ * \F2[Actor1_2_04]\LDF[1,focused]慢一點，橋上好像有人。
+ * \F3[Actor1_4_surprised]\SE[3,mouse]哇！城裡正在放煙火！
+ * \DE[3]\LDF[2,smug]快走，別錯過了！
+ * F1 的 1 是槽位。Actor1_1 是檔名。happy 是表情。
+ * 槽位 1～8 的預設水平中心依序為 24、76、50、38、62、12、88、50%。
+ * 同槽同角色只換表情。另一位角色放到同一槽會替換前一位。
+ * \LDF[1,focused] 同槽換表情，保留原位置。
+ * \SP[1,ON]台詞\SP[1,OFF] 只在這段文字期間循環嘴型。
  * \BL[1,OFF] 停止自動眨眼。\BL[1,ON] 恢復。
  * \SE[1,mouse] 視線跟隨游標。\SE[1,front] 回正。
- * \DE[1] 收起第一槽。\DE[ALL] 清空。立繪會跨訊息保留。
+ * \DE[1] 收起第一槽。\DE[ALL] 讀到時立即清空。
+ * 立繪會跨訊息和存檔保留。退場請明確使用收起或清空。
+ *
+ * 【表情】可用編號、英文或中文名稱
  * 01  default  預設
  * 02  happy  開心
  * 03  focused  專注
@@ -173,6 +207,11 @@
  * 06  shy  鼓腮害羞
  * 07  surprised  星芒驚喜
  * 08  smug  得意壞笑
+ * 圖文操作教學請開啟下載包的 docs/guide.html。
+ *
+ * 三位 Actor 範例僅供正規使用者用於 RPG Maker 遊戲開發，角色素材不適用 MIT。
+ * 原始角色與美術版權歸軟體開發商及原權利人所有。
+ * RPG Maker MZ ©Gotcha Gotcha Games Inc./YOJI OJIMA 2020
  * MIT License © 2026 Yamamoto Fukurou。素材授權另計。
  */
 /*

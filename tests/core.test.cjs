@@ -48,3 +48,19 @@ test('public runtime is offline and excludes production inputs',()=>{
     assert.doesNotMatch(s,/generativelanguage|GEMINI_API_KEY|data:image\/png;base64,[a-zA-Z0-9+/]{150}|\/Users\//)
   }
 })
+test('README, plugin help and offline guide teach the tested event verbatim',()=>{
+  const rows=require('../docs/lesson.json')
+  const readme=fs.readFileSync('README.md','utf8')
+  const help=fs.readFileSync('js/plugins/Live2DPortrait.js','utf8').split(' * @help')[1].split(' */')[0]
+  const guide=fs.readFileSync('docs/guide.html','utf8')
+  for(const {text} of rows){
+    assert(readme.includes('\n'+text+'\n'))
+    assert(help.includes(' * '+text+'\n'))
+    assert(guide.includes(JSON.stringify(text)))
+  }
+  for(let i=1;i<=rows.length+1;i++){
+    const file='lesson-'+i+'.jpg'
+    assert(guide.includes(file)&&readme.includes('docs/'+file))
+    assert(fs.statSync('docs/'+file).size>0)
+  }
+})

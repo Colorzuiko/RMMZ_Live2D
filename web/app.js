@@ -19,6 +19,11 @@ function command(){
   if(!$('blink').checked)code.push('\\BL['+n+',OFF]')
   if($('talk').checked)code.push('\\SP['+n+',ON]')
   if($('track').checked)code.push('\\SE['+n+',mouse]')
+  const speech=$('speech').value
+  $('line').textContent=speech||lines[face]
+  $('speech').placeholder=$('talk').checked?'輸入台詞，留空時使用預覽中的示範句':'輸入台詞，留空只複製控制碼'
+  if($('talk').checked)code.push(speech||lines[face],'\\SP['+n+',OFF]')
+  else code.push(speech)
   $('cmd').textContent=code.join('')
   $('copy').textContent='複製'
 }
@@ -52,7 +57,6 @@ function refresh(){
     })
   }
   $('who').textContent=a.name
-  $('line').textContent=lines[face]
   $('emotion').textContent=p.name
   $('number').textContent=pad(face+1)+' / 08'
   $('origin').textContent=real.has(actor)?'原圖角度 · 10 部件':'參數示意圖'
@@ -162,6 +166,7 @@ async function main(){
     $('slot').add(new Option(i+1,i+1))
   })
   $('slot').onchange=command
+  $('speech').oninput=command
   for(const id of ['talk','blink','track'])$(id).onchange=()=>{command();render()}
   Array.from($('zooms').children).forEach((btn,i)=>btn.onclick=()=>{zoom=i;refresh()})
   $('next').onclick=()=>{face=(face+1)%8;refresh()}

@@ -20,6 +20,10 @@ for(const image of Object.values(images))hash.update(image,'base64')
 const tested=fs.existsSync(proof)?JSON.parse(fs.readFileSync(proof)):null
 const data={images,mz:tested?.digest===hash.digest('hex')?tested.mz:null}
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8')
+  .replace('href="docs/guide.html"','href="Live2DPortrait操作教學.html"')
+const manual=fs.readFileSync(path.join(root,'docs/guide.html'),'utf8')
+  .replace(/lesson-[1-5]\.jpg/g,name=>'data:image/jpeg;base64,'+fs.readFileSync(path.join(root,'docs',name),'base64'))
+fs.writeFileSync(path.join(out,'Live2DPortrait操作教學.html'),manual)
 const target=path.join(out,'測試報告.html')
 if(!html.includes('id="data">{}</script>'))throw Error('請先重新建置 index.html')
 fs.writeFileSync(target,html.replace('id="data">{}</script>',()=>'id="data">'+JSON.stringify(data).replace(/</g,'\\u003c')+'</script>'))

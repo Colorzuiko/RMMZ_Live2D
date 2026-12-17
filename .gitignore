@@ -28,3 +28,4 @@ img/pictures/Live2D/*
 !img/pictures/Live2D/Actor1_4.png
 *.local.*
 !docs/preview.png
+!docs/lesson-[1-5].jpg

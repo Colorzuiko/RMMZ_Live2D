@@ -61,6 +61,11 @@ input[type=checkbox]:before{content:"";display:block;width:14px;height:14px;bord
 input[type=checkbox]:checked:before{transform:translateX(14px)}
 select{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:3px 5px;background:#fff}
 .code{background:#eff2ee;padding:6px 6px 6px 14px;gap:6px;border-radius:11px}
+#speech{width:100%;border:1px solid var(--line);padding:9px 12px;border-radius:8px;background:white;font:inherit;color:inherit}
+.panel .tip{letter-spacing:0;line-height:1.55;font-family:inherit;font-size:13px;font-weight:400}
+.dialog p{overflow-wrap:anywhere;max-height:5em;overflow:auto}
+@media(max-width:520px){#manual{font-size:12px;white-space:nowrap}nav{gap:6px!important}.brand small{display:none}}
+@media(max-width:370px){.brand svg,#import svg{display:none}}
 code{font:14px/1.35 ui-monospace,monospace;flex:1;overflow-wrap:anywhere;user-select:all}
 #copy{font-size:14px;padding:8px 16px}
 #hint:not([hidden]){display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;background:#fdf6df;border:1px solid #e6d7b5;color:#70562d;padding:10px 16px;margin:20px 0 -8px;border-radius:10px;font-size:14px}

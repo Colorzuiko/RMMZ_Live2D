@@ -27,7 +27,10 @@ require('./browser.cjs')(async page=>{
   assert.equal(await page.locator('#who').textContent(),'Actor1_2')
   await page.locator('#talk').check()
   await page.locator('#slot').selectOption('2')
-  assert.equal(await page.locator('#cmd').textContent(),'\\F2[Actor1_2_surprised]\\SP[2,ON]')
+  assert.equal(await page.locator('#cmd').textContent(),'\\F2[Actor1_2_surprised]\\SP[2,ON]哇！城裡正在放煙火！\\SP[2,OFF]')
+  await page.locator('#speech').fill('走這邊！')
+  assert.equal(await page.locator('#cmd').textContent(),'\\F2[Actor1_2_surprised]\\SP[2,ON]走這邊！\\SP[2,OFF]')
+  assert.equal(await page.locator('#line').textContent(),'走這邊！')
   await page.locator('#blink').uncheck()
   await page.locator('#track').check()
   assert.match(await page.locator('#cmd').textContent(),/SE\[2,mouse\]/)
@@ -57,6 +60,34 @@ require('./browser.cjs')(async page=>{
   await count(8)
   await page.setInputFiles('#files',actors.map(a=>path.join(out,'game/img/pictures/Live2D',a.name+'.png')))
   await count(24)
+  const lesson=require('../docs/lesson.json')
+  for(const file of [path.resolve(__dirname,'../docs/guide.html'),path.join(out,'Live2DPortrait操作教學.html')]){
+    await page.goto(pathToFileURL(file).href)
+    await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}}))
+    assert.equal(await page.locator('#steps button').count(),5)
+    assert.equal(await page.locator('#faces code').count(),8)
+    for(let i=0;i<5;i++){
+      await page.locator('#scene').evaluate(im=>im.decode())
+      assert(await page.locator('#scene').evaluate(im=>im.naturalWidth>0))
+      if(i<4){
+        await page.locator('#copy').click()
+        assert.equal(await page.evaluate(()=>window.copied),lesson[i].text)
+      }else{
+        assert(await page.locator('#copy').isHidden())
+        assert.match(await page.locator('#code').textContent(),/清空立繪/)
+      }
+      await page.locator('#next').click()
+    }
+    await page.locator('#steps button').nth(2).click()
+    assert.equal(await page.locator('#code').textContent(),lesson[2].text)
+    await page.locator('#back').click()
+    assert.equal(await page.locator('#code').textContent(),lesson[1].text)
+    await shot('guide')
+    for(const w of [320,390,768,1024,1360]){
+      await page.setViewportSize({width:w,height:850})
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'guide overflow '+w)
+    }
+  }
   assert.deepEqual(requests,[])
   console.log('HTML 通過 24 組、匯入、指令、6 個視窗寬度、離線檢查')
 }).catch(e=>{console.error(e);process.exitCode=1})
